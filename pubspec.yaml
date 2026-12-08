@@ -1,0 +1,26 @@
+name: coldchain_log
+description: "Cold-chain temperature log with excursion flags and a tamper-evident trip certificate. Offline, on-device, no account."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+# Each dependency does something the app cannot do itself; see the README.
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.8        # SHA-256 for the hash chain and photo fingerprints
+  image_picker: ^1.2.4  # photo of the gauge from the phone camera
+  geolocator: ^14.2.0   # location fix stamped on each reading
+  path_provider: ^2.1.6 # app's private folder for the log file and photos
+  share_plus: ^13.3.1   # hand a certificate or CSV to the user's own apps
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

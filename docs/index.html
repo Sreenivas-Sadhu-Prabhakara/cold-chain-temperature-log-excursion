@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Cold-chain temperature log with excursion proof · Open MSME</title>
+<meta name="description" content="Free offline Android and iOS app for reefer transporters, cold storages and ice-cream or pharma distributors: log the gauge with a photo and location, get excursions flagged as they happen, and close each trip with a tamper-evident cold-chain certificate.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Cold-chain temperature log with excursion proof">
+<meta property="og:description" content="Replace the paper temperature sheet on a reefer truck or cold-room door with a hash-chained log, live excursion flags and a per-trip certificate. No account, no cloud.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">cold-chain log</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Logistics &amp; cold chain · India + Philippines</div>
+      <h1>Cold-chain temperature log with excursion proof</h1>
+      <p class="lede">The paper sheet on the reefer dashboard or the cold-room door gets filled in at the end of the shift, and nobody finds the excursion until the customer does. This app takes the gauge reading with a photo and a location at every interval, flags an excursion the moment it is logged, and closes each trip with a certificate that shows if anyone has changed the log since.</p>
+      <div class="who">
+        <span class="pill">Reefer transporters, cold storages, ice-cream and pharma distributors</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>Open a <strong>trip</strong> for each truck run, shipment or cold-room batch: the reference (LR, invoice or batch number), the vehicle or room, the route, the product, and the band it must stay in &mdash; for example <code>at or below -18.0 &deg;C</code> for ice cream or <code>2.0 &deg;C to 8.0 &deg;C</code> for vaccines. Set how often a reading is due and how long an excursion may last before it counts as a breach (zero by default: any excursion is a breach).</p>
+        <p>At each interval the operator types the number off the gauge and takes a <strong>photo of the gauge</strong>. The phone adds the <strong>time</strong> and a <strong>location fix</strong> itself &mdash; neither can be typed. A reading outside the band is flagged in red before it is even saved, and stays flagged on the trip screen until the load is back in range. A reading that is late is flagged too.</p>
+        <p>When the trip ends, close it. The trip is sealed, and the app produces a <strong>cold-chain certificate</strong>: the verdict, every excursion with its peak and how long it may have lasted, every missed reading, minimum, mean, maximum and mean kinetic temperature, and every reading with its photo fingerprint and location. Share it as text with the consignee, and share the readings CSV with anyone who wants to check it.</p>
+
+        <h2>How the proof works</h2>
+        <p>Every record &mdash; the trip details, each reading, the closing seal &mdash; is written as one line of text in a fixed format, and its SHA-256 hash is stored. Each line includes the hash of the line before it. The photo is not in the line; its SHA-256 <em>fingerprint</em> is, so the photo can be checked wherever it was copied to.</p>
+        <p>Change a temperature, a time, a location, a photo or even the band in the stored file afterwards, and the hashes stop matching from that record on &mdash; the app shows <strong>LOG DOES NOT VERIFY</strong>. Recompute every hash to hide the change, and the last hash no longer matches the one already printed on the certificate the customer holds. The certificate also ends with a digest of its own text, so an edited copy does not match itself.</p>
+        <p>This makes later editing visible. It cannot make a dishonest reading honest at the moment it is taken &mdash; that is what the photo of the gauge and the location are for.</p>
+
+        <h2>A worked example</h2>
+        <p>Ice cream, Bengaluru to Mysuru, band <code>at or below -18.0 &deg;C</code>, a reading every 30 minutes, no tolerated excursion. At 13:00 the driver opens the doors to unload at Maddur and the gauge reads <code>-15.0</code>. The app flags it at once; by 13:30 it is back to <code>-19.0</code>. The certificate says:</p>
+<pre><code>VERDICT             : EXCURSION
+Readings            : 5
+Min / mean / max    : -21.0 °C / -19.1 °C / -15.0 °C
+Mean kinetic temp.  : -18.7 °C (ΔH 83.144 kJ/mol)
+Gauge photos        : 4 of 5
+Location fixes      : 4 of 5
+
+EXCURSIONS (1)
+  1. TOO WARM, readings #3–#3, peak -15.0 °C
+     first out 2026-12-08 13:00 +05:30, back in range 2026-12-08 13:30 +05:30
+     up to 1 h 00 min out of range (observed 30 min) — BREACH</code></pre>
+        <p>&ldquo;Up to 1 h&rdquo; because the last good reading was at 12:30: the log cannot show the load did not warm up right after it, so the certificate does not claim less. That is the honest worst case, and it is what the verdict is judged on.</p>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Reefer truck operators and their drivers, cold-storage and cold-room operators, and distributors of ice cream, frozen food, dairy, meat, fish, vaccines and other temperature-sensitive medicines &mdash; in India and the Philippines &mdash; who keep a paper temperature sheet today and have to answer to a customer, a food-safety inspector or a pharma client&rsquo;s quality team.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone, or start an emulator, and run:</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/cold-chain-temperature-log-excursion.git
+cd cold-chain-temperature-log-excursion
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+
+flutter test                # every chain, excursion and certificate rule
+flutter analyze
+
+flutter build apk --release # Android
+flutter build ios --release # iOS, on a Mac with Xcode</code></pre>
+        <p>The app asks for the location the first time a reading is logged, and opens the phone&rsquo;s camera app for the gauge photo. Refuse either and the reading is still saved &mdash; the certificate just shows how many readings have no photo or no location.</p>
+
+        <h2>What it stores</h2>
+        <p>One JSON file in the app&rsquo;s private folder, and the gauge photos beside it, each named by its own fingerprint. That is all. There is no account, no server, no sync and no analytics, and the released Android app has no internet permission. Deleting the app deletes the log &mdash; share each certificate and CSV when the trip closes.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat">
+          <h3>Live excursion flag</h3>
+          <p>An out-of-range reading is flagged before it is saved and stays red on the trip until the load is back in range.</p>
+        </div>
+        <div class="feat">
+          <h3>Reading-due reminder</h3>
+          <p>The trip shows when the next reading is due and turns amber when it is late. A gap of more than half an interval is listed on the certificate.</p>
+        </div>
+        <div class="feat">
+          <h3>Gauge photo + location</h3>
+          <p>Each reading carries a photo fingerprint and a GPS fix. A fix from a mock-location app is refused rather than recorded.</p>
+        </div>
+        <div class="feat">
+          <h3>Append-only, hash-chained</h3>
+          <p>Readings cannot be edited or deleted. A closed trip is sealed. Any later change to the stored log is detected.</p>
+        </div>
+        <div class="feat">
+          <h3>Per-trip certificate</h3>
+          <p>Verdict, excursions with honest worst-case durations, missed readings, min / mean / max and mean kinetic temperature, every reading, and the hashes.</p>
+        </div>
+        <div class="feat">
+          <h3>Checkable by anyone</h3>
+          <p>The readings CSV holds every field that went into each hash, in a documented format, so a customer can recompute the chain without this app.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> It does <strong>not read Bluetooth or Wi-Fi temperature probes</strong> yet: every reading is typed from the gauge, with a photo to back it. It is <strong>not a data logger</strong> and does not replace one where a customer or regulation requires a calibrated, continuous recorder &mdash; it replaces the paper sheet.</p>
+        <p>The time comes from the phone&rsquo;s clock. A clock set backwards between readings is flagged, but a phone whose clock is wrong all along will stamp wrong times. The hash chain shows the log was not changed afterwards; it cannot prove a reading was honest when it was typed.</p>
+        <p>The temperature bands offered as starting points are common working figures, not quotations of any regulation. The product label, the customer&rsquo;s contract and current rules decide the band and any tolerated excursion &mdash; check current rules. The certificate is <strong>self-issued</strong>: it is not issued or endorsed by FSSAI, FDA Philippines or any authority.</p>
+        <p>There is <strong>no cloud sync, no backup and no alerting to anyone else</strong>. The log lives on one phone; alerts appear on that phone only.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
